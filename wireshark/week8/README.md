@@ -1,4 +1,4 @@
-# Week 6 - Wireshark Exercises
+# Wireshark exercises - Week 8
 
 ## Exercise one
 
