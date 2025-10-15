@@ -22,11 +22,17 @@ Find the difference in the files.
 
 #### a) `massivesyn1.pcap` is a _____________ attempt
 
-Unicast.
+Since all the packets are coming from the same source IP address, and going to the same destination IP address, with each packet having a SYN flag set, this is a `DoS` (Denial of Service) attack.
+
+This is because the source host is sending a large number of TCP SYN packets to different ports on the target host, without completing the TCP three-way handshake. This can overwhelm the target host's resources, making it unavailable to legitimate traffic.
+
+So, `massivesyn1.pcap` is a `TCP SYN flood attack` attempt.
 
 #### b) `massivesyn2.pcap` is a _____________ attempt
 
-Broadcast.
+Similar to the previous case, but this time the packets are coming from different source IP addresses and going to different destination IP addresses, with each packet having a SYN flag set. This is also a `DoS` (Denial of Service) attack, but in this case, it is a `Distributed Denial of Service (DDoS)` attack.
+
+So, `massivesyn2.pcap` is a `Distributed TCP SYN flood attack` attempt.
 
 ## Exercise Three
 
