@@ -2,13 +2,17 @@
 
 ## BGP.pka
 
-En el archivo `BGP.pka` podrá corroborar que se completó la actividad.
+In the `BGP.pka` file you can check the completion of the activities.
+
+## QoS.pka
+
+In the `QoS.pka` file you can check the completion of the activities.
 
 ## TCP-UDP.pka
 
-En el archivo `TCP-UDP.pka` podrá corroborar que se completó la actividad.
+In the `TCP-UDP.pka` file you can check the completion of the activities.
 
-Además, se incluían algunas preguntas:
+This questions were also included:
 
 ### Part 1
 
