@@ -9,7 +9,6 @@
     * [Functions](#functions)
     * [Usage](#usage)
     * [Example Output](#example-output)
-    * [Note](#note)
 <!-- TOC -->
 
 The Diffie-Hellman key exchange is a cryptographic protocol that allows two
