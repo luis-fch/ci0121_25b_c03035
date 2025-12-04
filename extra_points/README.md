@@ -23,6 +23,6 @@ information.
 
 **University of Costa Rica.**  
 **Course**: Data Communication Networks.  
-**Student**: Luis Antonio Fonseca Chinchilla. C03035.
+**Student**: Luis Antonio Fonseca Chinchilla. C03035.  
 **Professor**: Francisco Arroyo Mora.  
 **Semester**: II-2025
