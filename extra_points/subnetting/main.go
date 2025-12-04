@@ -30,100 +30,6 @@ type SubnetRequest struct {
 // Global flag to track if we padded for alignment
 var paddingOccurred bool
 
-func main() {
-	// Command-line flags
-	baseIPStr := flag.String("base", "192.168.24.0", "The starting Base IP address")
-	rangesStr := flag.String("ranges", "A:16,B:127,C:30,D:15,E:63,F:7", "Comma-separated list of Name:Hosts (e.g., 'A:16,B:127')")
-	orderStr := flag.String("order", "desc", "Sort order: 'desc' (Largest to Smallest) or 'asc' (Smallest to Largest)")
-	flag.Parse()
-
-	baseIP := net.ParseIP(*baseIPStr)
-	if baseIP == nil {
-		fmt.Println("Error: Invalid Base IP address")
-		return
-	}
-	currentIPVal := ipToUint32(baseIP)
-
-	requests, err := parseRanges(*rangesStr)
-	if err != nil {
-		fmt.Printf("Error parsing ranges: %v\n", err)
-		return
-	}
-
-	for i := range requests {
-		// Needs = Hosts + 1 (Network) + 1 (Broadcast)
-		reqSize := requests[i].NeededHosts + 2
-		requests[i].BlockSize = nextPowerOf2(uint32(reqSize))
-
-		// Calculate CIDR prefix (e.g., 256 -> /24, 32 -> /27)
-		// 32 - Log2(BlockSize)
-		bits := math.Log2(float64(requests[i].BlockSize))
-		requests[i].PrefixLen = 32 - int(bits)
-	}
-
-	sortRequests(requests, *orderStr)
-
-	// Use tabwriter to print the results nicely
-	w := tabwriter.NewWriter(os.Stdout, 0, 0, 3, ' ', 0)
-	_, err = fmt.Fprintln(w, "Name\tNeeded\tAllocated\tCIDR\tSubnet Address\tBroadcast\tUsable Range")
-	if err != nil {
-		return
-	}
-	_, err = fmt.Fprintln(w, "----\t------\t---------\t----\t--------------\t---------\t------------")
-	if err != nil {
-		return
-	}
-
-	for i := range requests {
-		req := &requests[i]
-
-		// ALIGNMENT CHECK
-		remainder := currentIPVal % req.BlockSize
-		if remainder != 0 {
-			padding := req.BlockSize - remainder
-			// Advance the IP to the next valid boundary
-			currentIPVal += padding
-			paddingOccurred = true
-		}
-
-		// Assign Network Details
-		req.NetworkIP = currentIPVal
-		req.BroadcastIP = currentIPVal + req.BlockSize - 1
-		req.FirstUsableIP = req.NetworkIP + 1
-		req.LastUsableIP = req.BroadcastIP - 1
-
-		// Create the Mask string (e.g., /24)
-		req.Mask = fmt.Sprintf("/%d", req.PrefixLen)
-
-		_, err := fmt.Fprintf(w, "%s\t%d\t%d\t%s\t%s\t%s\t%s - %s\n",
-			req.Name,
-			req.NeededHosts,
-			req.BlockSize,
-			req.Mask,
-			uint32ToIP(req.NetworkIP),
-			uint32ToIP(req.BroadcastIP),
-			uint32ToIP(req.FirstUsableIP),
-			uint32ToIP(req.LastUsableIP),
-		)
-		if err != nil {
-			return
-		}
-
-		// Move the current IP to the next available block
-		currentIPVal += req.BlockSize
-	}
-
-	err = w.Flush()
-	if err != nil {
-		return
-	}
-
-	if paddingOccurred && *orderStr == "asc" {
-		fmt.Println("\n[Notice] Some address space was skipped (padded) to maintain alignment.")
-		fmt.Println("         This is common when sorting Smallest-to-Largest. Use 'desc' for optimal packing.")
-	}
-}
-
 // parseRanges converts "A:16,B:127" into a slice of structs
 func parseRanges(input string) ([]SubnetRequest, error) {
 	parts := strings.Split(input, ",")
@@ -166,6 +72,7 @@ func nextPowerOf2(n uint32) uint32 {
 		return n
 	}
 	// Bit shifting trick to fill bits
+	// Taken from: https://graphics.stanford.edu/%7Eseander/bithacks.html#RoundUpPowerOf2
 	n--
 	n |= n >> 1
 	n |= n >> 2
@@ -187,4 +94,98 @@ func uint32ToIP(n uint32) string {
 	ip := make(net.IP, 4)
 	binary.BigEndian.PutUint32(ip, n)
 	return ip.String()
+}
+
+func main() {
+	// Command-line flags
+	baseIPStr := flag.String("base", "192.168.24.0", "The starting Base IP address")
+	rangesStr := flag.String("ranges", "A:16,B:127,C:30,D:15,E:63,F:7", "Comma-separated list of Name:Hosts (e.g., 'A:16,B:127')")
+	orderStr := flag.String("order", "desc", "Sort order: 'desc' (Largest to Smallest) or 'asc' (Smallest to Largest)")
+	flag.Parse()
+
+	baseIP := net.ParseIP(*baseIPStr)
+	if baseIP == nil {
+		fmt.Println("Invalid Base IP address")
+		return
+	}
+	currentIPVal := ipToUint32(baseIP)
+
+	requests, err := parseRanges(*rangesStr)
+	if err != nil {
+		fmt.Printf("Error parsing ranges: %v\n", err)
+		return
+	}
+
+	for i := range requests {
+		// Needs = Hosts + 1 (Network) + 1 (Broadcast)
+		reqSize := requests[i].NeededHosts + 2
+		requests[i].BlockSize = nextPowerOf2(uint32(reqSize))
+
+		// Calculate CIDR prefix (e.g., 256 -> /24, 32 -> /27)
+		// 32 - Log2(BlockSize)
+		bits := math.Log2(float64(requests[i].BlockSize))
+		requests[i].PrefixLen = 32 - int(bits)
+	}
+
+	sortRequests(requests, *orderStr)
+
+	// Use tabwriter to print the results nicely
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, 3, ' ', 0)
+	_, err = fmt.Fprintln(w, "Name\tNeeded\tAllocated\tMask\tSubnet Address\tBroadcast\tUsable Range")
+	if err != nil {
+		return
+	}
+	_, err = fmt.Fprintln(w, "----\t------\t---------\t----\t--------------\t---------\t------------")
+	if err != nil {
+		return
+	}
+
+	for i := range requests {
+		req := &requests[i]
+
+		// ALIGNMENT CHECK
+		remainder := currentIPVal % req.BlockSize
+		if remainder != 0 {
+			padding := req.BlockSize - remainder
+			// Advance the IP to the next valid boundary
+			currentIPVal += padding
+			paddingOccurred = true
+		}
+
+		// Assign Network Details
+		req.NetworkIP = currentIPVal
+		req.BroadcastIP = currentIPVal + req.BlockSize - 1
+		req.FirstUsableIP = req.NetworkIP + 1
+		req.LastUsableIP = req.BroadcastIP - 1
+
+		// Create the Mask string (e.g., /24)
+		req.Mask = fmt.Sprintf("/%d", req.PrefixLen)
+
+		_, printErr := fmt.Fprintf(w, "%s\t%d\t%d\t%s\t%s\t%s\t%s - %s\n",
+			req.Name,
+			req.NeededHosts,
+			req.BlockSize,
+			req.Mask,
+			uint32ToIP(req.NetworkIP),
+			uint32ToIP(req.BroadcastIP),
+			uint32ToIP(req.FirstUsableIP),
+			uint32ToIP(req.LastUsableIP),
+		)
+		if printErr != nil {
+			return
+		}
+
+		// Move the current IP to the next available block
+		currentIPVal += req.BlockSize
+	}
+
+	err = w.Flush()
+	if err != nil {
+		return
+	}
+
+	if paddingOccurred && *orderStr == "asc" {
+		fmt.Println("\nSome address space was skipped (padded) to maintain alignment.")
+		fmt.Println("This is common when sorting Smallest-to-Largest. Use 'desc' for optimal packing.")
+	}
 }
