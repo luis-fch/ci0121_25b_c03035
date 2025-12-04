@@ -152,7 +152,6 @@ func main() {
 			paddingOccurred = true
 		}
 
-		// Assign Network Details
 		req.NetworkIP = currentIPVal
 		req.BroadcastIP = currentIPVal + req.BlockSize - 1
 		req.FirstUsableIP = req.NetworkIP + 1
