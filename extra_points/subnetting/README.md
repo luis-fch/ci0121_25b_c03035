@@ -23,15 +23,28 @@ You can verify your installation by running `go version` in your terminal.
 
 ## Usage
 
-You can run the program directly using the go run command.
+You can run the program directly using the `go run` command.
 
 ### Default Execution
 
 Running without arguments uses the default values from the homework 10 exercise
 (Base IP: 192.168.24.0, default ranges).
 
-```
+```bash
 go run main.go
+```
+
+Output:
+
+```bash
+Name   Needed   Allocated   Mask   Subnet Address   Broadcast        Usable Range
+----   ------   ---------   ----   --------------   ---------        ------------
+B      127      256         /24    192.168.24.0     192.168.24.255   192.168.24.1 - 192.168.24.254
+E      63       128         /25    192.168.25.0     192.168.25.127   192.168.25.1 - 192.168.25.126
+A      16       32          /27    192.168.25.128   192.168.25.159   192.168.25.129 - 192.168.25.158
+C      30       32          /27    192.168.25.160   192.168.25.191   192.168.25.161 - 192.168.25.190
+D      15       32          /27    192.168.25.192   192.168.25.223   192.168.25.193 - 192.168.25.222
+F      7        16          /28    192.168.25.224   192.168.25.239   192.168.25.225 - 192.168.25.238
 ```
 
 ### Custom Sub-netting
@@ -50,7 +63,7 @@ smallest-to-largest).
 ### Example 1
 
 ```
-go run subnet_calculator.go -base 10.0.0.0 -ranges "HR:50,IT:10,Sales:200,Dev:30"
+go run main.go -base 10.0.0.0 -ranges "HR:50,IT:10,Sales:200,Dev:30"
 ```
 
 ### Example 2
