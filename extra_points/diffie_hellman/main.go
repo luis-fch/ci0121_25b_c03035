@@ -41,7 +41,6 @@ func main() {
 	fmt.Printf("  Prime (p): %s\n", p.String())
 	fmt.Printf("  Generator (g): %s\n\n", g.String())
 
-	// Alice generates her keys
 	alicePrivate := PrivateKey(p)
 	alicePublic := PublicKey(alicePrivate, p, g)
 
@@ -49,7 +48,6 @@ func main() {
 	fmt.Printf("  Private key: %s\n", alicePrivate.String())
 	fmt.Printf("  Public key: %s\n\n", alicePublic.String())
 
-	// Bob generates his keys
 	bobPrivate := PrivateKey(p)
 	bobPublic := PublicKey(bobPrivate, p, g)
 
@@ -57,7 +55,6 @@ func main() {
 	fmt.Printf("  Private key: %s\n", bobPrivate.String())
 	fmt.Printf("  Public key: %s\n\n", bobPublic.String())
 
-	// Both parties compute the shared secret
 	aliceShared := SharedSecret(alicePrivate, bobPublic, p)
 	bobShared := SharedSecret(bobPrivate, alicePublic, p)
 
